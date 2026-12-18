@@ -1,0 +1,31 @@
+# Echo server program
+import socket
+import json
+
+from server.request import Req
+from server.response import Res
+from server.games import coinflip
+
+HOST = '127.0.0.1'                 # Symbolic name meaning all available interfaces
+PORT = 8080                          # Arbitrary non-privileged port
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind((HOST, PORT))
+    s.listen(1)
+    while True:
+        conn, addr = s.accept()
+        with conn:
+            print('Connected by', addr)
+            data = conn.recv(1024)
+            if not data:
+                continue
+            reqq = Req(data)
+            if reqq.method == "POST" and reqq.uri == "/games/coinflip":
+                payload = json.loads(reqq.body.decode('utf-8'))
+                bet = payload.get("bet", 0)
+                choice = payload.get("choice", "heads")
+                game_result = coinflip.play(bet, choice)
+                res = Res(game_result)
+            else:
+                res = Res({"error": "Not found"}, status = "404 Not Found")
+            conn.sendall(res.to_bytes())
