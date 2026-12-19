@@ -5,6 +5,24 @@ import json
 from server.request import Req
 from server.response import Res
 from server.games import coinflip
+from server.games import dice
+
+def handle_coinflip(reqq):
+    payload = json.loads(reqq.body.decode("utf-8"))
+    bet = payload.get("bet", 0)
+    choice = payload.get("choice", "heads")
+    return Res(coinflip.play(bet, choice))
+
+def handle_dice(reqq):
+    payload = json.loads(reqq.body.decode("utf-8"))
+    bet = payload.get("bet", 0)
+    choice = int(payload.get("choice", 1))
+    return Res(dice.play(bet, choice))
+
+routes = {
+    ("POST", "/games/coinflip"): handle_coinflip,
+    ("POST", "/games/dice"): handle_dice,
+}
 
 HOST = '127.0.0.1'                 # Symbolic name meaning all available interfaces
 PORT = 8080                          # Arbitrary non-privileged port
@@ -20,12 +38,10 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             if not data:
                 continue
             reqq = Req(data)
-            if reqq.method == "POST" and reqq.uri == "/games/coinflip":
-                payload = json.loads(reqq.body.decode('utf-8'))
-                bet = payload.get("bet", 0)
-                choice = payload.get("choice", "heads")
-                game_result = coinflip.play(bet, choice)
-                res = Res(game_result)
+            handler = routes.get((reqq.method, reqq.uri))
+            if handler:
+                res = handler(reqq)
             else:
                 res = Res({"error": "Not found"}, status = "404 Not Found")
+            
             conn.sendall(res.to_bytes())
