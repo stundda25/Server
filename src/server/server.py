@@ -7,6 +7,7 @@ from server.response import Res
 from server.games import coinflip
 from server.games import dice
 from server.games import tower
+from server.games import depth
 
 def handle_coinflip(reqq):
     payload = json.loads(reqq.body.decode("utf-8"))
@@ -26,11 +27,18 @@ def handle_tower(reqq):
     difficulty = str(payload.get("difficulty", "medium"))
     return Res(tower.play(bet, difficulty))
 
+def handle_depth(reqq):
+    payload = json.loads(reqq.body.decode("utf-8"))
+    bet = payload.get("bet", 0)
+    mode = str(payload.get("mode", "over"))
+    target = payload.get("target", 50)
+    return Res(depth.play(bet, mode, target))
 
 routes = {
     ("POST", "/games/coinflip"): handle_coinflip,
     ("POST", "/games/dice"): handle_dice,
     ("POST", "/games/tower"): handle_tower,
+    ("POST", "/games/depth"): handle_depth,
 }
 
 HOST = '127.0.0.1'                 # Symbolic name meaning all available interfaces
