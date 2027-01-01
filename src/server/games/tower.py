@@ -1,6 +1,7 @@
-import secrets
+from server.fairness import fair_float
 
-def play(bet: float, difficulty: str) -> dict:
+def play(bet: float, difficulty: str, server_seed: str, client_seed: str, nonce: int,) -> dict:
+    bet = max(0, float(bet))
     difficulties: dict[str, dict[str, int]] = {
         "easy": {"cols": 4, "fill": 1, "target": 0, "safe": 3},
         "medium": {"cols": 3, "fill": 1, "target": 0, "safe": 2},
@@ -27,7 +28,7 @@ def play(bet: float, difficulty: str) -> dict:
         tower[row] = {}
         for col in range(cols):
             tower[row][col] = fill
-        pick = secrets.randbelow(cols)
+        pick = int(fair_float(server_seed, f"{client_seed}:{row}", nonce) * cols)
         tower[row][pick] = target
 
         mult = round(rtp * ((cols / safe) ** (row + 1)), 2)

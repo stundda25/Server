@@ -1,6 +1,6 @@
-import secrets
+from server.fairness import fair_float
 
-def play(bet: float, mode: str, target: int) -> dict:
+def play(bet: float, mode: str, target: int, server_seed: str, client_seed: str, nonce: int,) -> dict:
     won = False
     payout = 0
     win_chance = None
@@ -11,7 +11,7 @@ def play(bet: float, mode: str, target: int) -> dict:
     if mode not in modes:
         raise ValueError(f"Invalid mode: {mode}")
 
-    roll = secrets.randbelow(101)
+    roll = int(fair_float(server_seed, client_seed, nonce) * 100)
     if mode == 'over':
         win_chance = 100 - target
         multiplier = 98 / win_chance

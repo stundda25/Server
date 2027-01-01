@@ -13,26 +13,38 @@ def handle_coinflip(reqq):
     payload = json.loads(reqq.body.decode("utf-8"))
     bet = payload.get("bet", 0)
     choice = payload.get("choice", "heads")
-    return Res(coinflip.play(bet, choice))
+    server_seed = payload["server_seed"]
+    client_seed = payload["client_seed"]
+    nonce = int(payload.get("nonce", 0))
+    return Res(coinflip.play(bet, choice, server_seed, client_seed, nonce))
 
 def handle_dice(reqq):
     payload = json.loads(reqq.body.decode("utf-8"))
     bet = payload.get("bet", 0)
     choice = int(payload.get("choice", 1))
-    return Res(dice.play(bet, choice))
+    server_seed = payload["server_seed"]
+    client_seed = payload["client_seed"]
+    nonce = int(payload.get("nonce", 0))
+    return Res(dice.play(bet, choice, server_seed, client_seed, nonce))
 
 def handle_tower(reqq):
     payload = json.loads(reqq.body.decode("utf-8"))
     bet = payload.get("bet", 0)
     difficulty = str(payload.get("difficulty", "medium"))
-    return Res(tower.play(bet, difficulty))
+    server_seed = payload["server_seed"]
+    client_seed = payload["client_seed"]
+    nonce = int(payload.get("nonce", 0))
+    return Res(tower.play(bet, difficulty, server_seed, client_seed, nonce))
 
 def handle_depth(reqq):
     payload = json.loads(reqq.body.decode("utf-8"))
     bet = payload.get("bet", 0)
     mode = str(payload.get("mode", "over"))
     target = payload.get("target", 50)
-    return Res(depth.play(bet, mode, target))
+    server_seed = payload["server_seed"]
+    client_seed = payload["client_seed"]
+    nonce = int(payload.get("nonce", 0))
+    return Res(depth.play(bet, mode, target, server_seed, client_seed, nonce))
 
 routes = {
     ("POST", "/games/coinflip"): handle_coinflip,
